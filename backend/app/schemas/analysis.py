@@ -65,10 +65,12 @@ class AnalysisResponse(BaseModel):
 
 class BatchJobRequest(BaseModel):
     resume_id: int
-    jobs: List[Dict[str, str]]  # List of {title, company, description}
+    jobs: List[Dict[str, str]] | None = None  # List of {title, company, description}
+    job_descriptions: List[str] | None = None  # Alternative: plain descriptions
 
 
 class BatchJobResult(BaseModel):
+    id: int | None = None
     job_title: str
     company: str
     match_score: float

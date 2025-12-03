@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState, useRef } from 'react';
 import { Upload, FileText, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -6,6 +6,7 @@ const FileUpload = ({ onFileSelect, accept = '.pdf,.docx', maxSize = 10 * 1024 *
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const inputRef = useRef(null);
 
   const handleDrag = useCallback((e) => {
     e.preventDefault();
@@ -68,18 +69,28 @@ const FileUpload = ({ onFileSelect, accept = '.pdf,.docx', maxSize = 10 * 1024 *
 
     setUploading(true);
     try {
+      console.log('Uploading file:', selectedFile.name);
       await onFileSelect(selectedFile);
       toast.success('Resume uploaded successfully!');
       setSelectedFile(null);
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Upload failed');
+      console.error('Upload error:', error);
+      const errorMessage = error.response?.data?.detail || error.message || 'Upload failed';
+      toast.error(errorMessage);
     } finally {
       setUploading(false);
     }
   };
 
-  const clearFile = () => {
+  const clearFile = (e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     setSelectedFile(null);
+    if (inputRef.current) {
+      inputRef.current.value = '';
+    }
   };
 
   return (
@@ -96,10 +107,11 @@ const FileUpload = ({ onFileSelect, accept = '.pdf,.docx', maxSize = 10 * 1024 *
         onDrop={handleDrop}
       >
         <input
+          ref={inputRef}
           type="file"
           accept={accept}
           onChange={handleChange}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+          className={`absolute inset-0 w-full h-full opacity-0 cursor-pointer ${selectedFile ? 'hidden' : ''}`}
           disabled={uploading}
         />
 

@@ -59,6 +59,13 @@ pip install -r requirements.txt
 # Download spaCy model
 python -m spacy download en_core_web_sm
 
+# If the above fails with a 404, install the model directly via wheel (compatible with spaCy 3.7.x):
+# Windows PowerShell (inside your venv):
+python -m pip install "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.7.1/en_core_web_sm-3.7.1-py3-none-any.whl"
+
+# Verify the installation:
+python -c "import spacy; nlp=spacy.load('en_core_web_sm'); print('spaCy model loaded:', nlp.meta.get('version'))"
+
 # Set up environment variables
 copy .env.example .env
 # Edit .env with your settings

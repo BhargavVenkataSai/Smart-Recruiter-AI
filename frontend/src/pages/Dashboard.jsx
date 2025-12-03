@@ -27,14 +27,21 @@ const Dashboard = () => {
   };
 
   const handleFileUpload = async (file) => {
-    const response = await resumeAPI.upload(file);
-    const newResume = response.data;
-    setResumes([newResume, ...resumes]);
-    
-    // Navigate to analyze page
-    setTimeout(() => {
-      navigate(`/analyze/${newResume.id}`);
-    }, 1000);
+    try {
+      const response = await resumeAPI.upload(file);
+      const newResume = response.data;
+      setResumes([newResume, ...resumes]);
+      
+      // Navigate to analyze page
+      setTimeout(() => {
+        navigate(`/analyze/${newResume.id}`);
+      }, 1000);
+      
+      return response; // Return response for FileUpload component
+    } catch (error) {
+      console.error('Upload error:', error);
+      throw error; // Re-throw for FileUpload component to handle
+    }
   };
 
   const getScoreColor = (score) => {

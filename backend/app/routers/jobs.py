@@ -43,11 +43,26 @@ async def batch_analyze_jobs(
     parsed_data = resume.parsed_data or {}
     resume_skills = parsed_data.get("skills", [])
     
+    # Normalize input: support either structured jobs or plain descriptions
+    jobs_input = request.jobs or []
+    if not jobs_input and request.job_descriptions:
+        jobs_input = [
+            {"title": f"Job {idx+1}", "company": "", "description": desc}
+            for idx, desc in enumerate(request.job_descriptions)
+            if isinstance(desc, str) and len(desc.strip()) > 0
+        ]
+
+    if not jobs_input:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="No valid jobs provided. Send 'jobs' with {title, company, description} or 'job_descriptions' array."
+        )
+
     # Perform batch matching
     match_results = job_matcher.batch_match_jobs(
         resume.raw_text,
         resume_skills,
-        request.jobs
+        jobs_input
     )
     
     # Save jobs to database
@@ -110,6 +125,7 @@ async def list_analyzed_jobs(
     # Format response
     results = [
         BatchJobResult(
+            id=job.id,
             job_title=job.title,
             company=job.company,
             match_score=job.match_score,
